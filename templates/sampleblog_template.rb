@@ -1,5 +1,5 @@
 # Template for Sample Blog tutorial at http://www.padrinorb.com/guides/blog-tutorial
-components = { :test => :shoulda, :renderer => :haml, :stylesheet => :sass, :script => :jquery, :orm => :activerecord }
+components = { :test => :minitest, :renderer => :haml, :stylesheet => :sass, :script => :jquery, :orm => :activerecord }
 components[:dev] = true if options[:dev]
 project components
 
