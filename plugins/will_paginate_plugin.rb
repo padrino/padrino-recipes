@@ -14,6 +14,7 @@ orm = '/sequel'        if orm == "sequel"
 inject_into_file destination_root('config/boot.rb'),
   "  require 'will_paginate'\n" +
   "  require 'will_paginate#{orm}'\n" +
+  (orm == '/sequel' ? "  Sequel::Database.extension(:pagination)\n" : '') +
   "  require 'will_paginate/view_helpers/sinatra'\n" +
   "  include WillPaginate::Sinatra::Helpers\n",
   :after => "before_load do\n"

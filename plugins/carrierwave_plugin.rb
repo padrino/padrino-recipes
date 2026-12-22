@@ -103,4 +103,6 @@ else
 end
 
 require_dependencies 'carrierwave', :version => '>= 2.2'
-inject_into_file upload_model, "   mount_uploader :file, Uploader\n", :before => 'end'
+unless File.exist?(upload_model) && File.read(upload_model).include?('mount_uploader')
+  inject_into_file upload_model, "   mount_uploader :file, Uploader\n", :before => /^end\s*\z/
+end
