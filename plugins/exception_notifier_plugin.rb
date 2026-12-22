@@ -5,6 +5,7 @@
 # ==== Usage
 #
 #   class MyApp < Padrino::Application
+#     register Padrino::Mailer
 #     register Padrino::Contrib::ExceptionNotifier
 #     set :exceptions_from,    "errors@localhost.local"
 #     set :exceptions_to,      "foo@bar.local"
@@ -16,9 +17,10 @@
 #   end
 #
 # prereqs:
-# sudo gem padrino-contrib
+# sudo gem install padrino-contrib
 #
 require_contrib('exception_notifier')
+initializer("Padrino::Mailer")
 initializer("Padrino::Contrib::ExceptionNotifier")
 # The notifier renders exceptions_page for every 404 and 500, so give it one.
 settings = "    set :exceptions_page, :errors\n"
@@ -32,4 +34,4 @@ errors_page = {
 }
 renderer = fetch_component_choice(:renderer).to_s
 renderer = 'erb' unless errors_page.key?(renderer)
-create_file destination_root("app/views/errors.#{renderer}"), errors_page[renderer]
+create_file destination_root("app/views/errors.#{renderer}"), errors_page[renderer], skip: true
