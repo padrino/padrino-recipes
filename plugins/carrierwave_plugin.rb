@@ -84,19 +84,23 @@ end
 UPLOADER
 # Generate the model first: the generator boots the app, and lib/uploader.rb
 # can't load until CarrierWave is bundled. On Mongoid, mount_uploader defines the field.
-generate :model, fetch_component_choice(:orm) == 'mongoid' ? "upload" : "upload file:text"
-create_file destination_root('lib/uploader.rb'), UPLOADER
+upload_model = destination_root('models/upload.rb')
+unless File.exist?(upload_model)
+  generate :model, fetch_component_choice(:orm) == 'mongoid' ? "upload" : "upload file:text"
+end
+create_file destination_root('lib/uploader.rb'), UPLOADER, skip: true
 
 case fetch_component_choice(:orm)
-when 'minirecord'
-  prepend_file destination_root('models/upload.rb'), "require 'carrierwave/orm/activerecord'\n"
 when 'mongoid'
   require_dependencies 'carrierwave-mongoid', :require => 'carrierwave/mongoid'
 when 'sequel'
   require_dependencies 'carrierwave-sequel', :require => 'carrierwave/sequel'
 else
-  prepend_file destination_root('models/upload.rb'), "require 'carrierwave/orm/#{fetch_component_choice(:orm)}'\n"
+  orm_require = "require 'carrierwave/orm/#{fetch_component_choice(:orm)}'\n"
+  unless File.exist?(upload_model) && File.read(upload_model).include?(orm_require)
+    prepend_file upload_model, orm_require
+  end
 end
 
 require_dependencies 'carrierwave', :version => '>= 2.2'
-inject_into_file destination_root('models/upload.rb'),"   mount_uploader :file, Uploader\n", :before => 'end'
+inject_into_file upload_model, "   mount_uploader :file, Uploader\n", :before => 'end'
