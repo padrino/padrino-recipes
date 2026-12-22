@@ -1,15 +1,27 @@
 ##
-# Authentication Plugin via omniauth on Padrino
-# prereqs:
-# http://github.com/intridea/omniauth/
-# http://github.com/achiu/omniauth/ working fork
+# Authentication Plugin via OmniAuth 2 on Padrino
+#
+# https://github.com/omniauth/omniauth
+#
+# OmniAuth 2 accepts only POST requests on /auth/:provider and validates the
+# CSRF token using Padrino's built-in session[:csrf] token. Use button_to or
+# form_tag(..., method: :post) for sign-in links, and add a callback route:
+#
+#   get :auth_callback, map: '/auth/:provider/callback' do
+#     auth = request.env['omniauth.auth']
+#     ...
+#   end
+#
+# Set OmniAuth.config.allowed_hosts (or OmniAuth.config.full_host in production)
+# to match your deployment hosts.
 #
 OMNIAUTH = <<-OMNIAUTH
+    OmniAuth.config.allowed_hosts = ['localhost', '127.0.0.1']
+
     app.use OmniAuth::Builder do
-      provider :developer unless Padrino.env == :production
-      # provider :twitter, 'consumer_key', 'consumer_secret'
-      # provider :facebook, 'app_id', 'app_secret'
+      provider :developer if Padrino.env == :development
+      # provider :github, ENV['GITHUB_KEY'], ENV['GITHUB_SECRET']
     end
 OMNIAUTH
-require_dependencies 'omniauth'
-initializer :omniauth, OMNIAUTH
+require_dependencies 'omniauth', version: '~> 2.2'
+initializer :omniauth, OMNIAUTH, skip: true
