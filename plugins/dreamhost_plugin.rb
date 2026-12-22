@@ -84,7 +84,7 @@ fi
 DFCGI
 
 DISPATCH_FCGIRB = <<-DFCGIRB
-ENV['PADRINO_ENV'] ||= 'production'
+ENV['RACK_ENV'] ||= 'production'
 require File.expand_path("../../config/boot.rb", __FILE__)
 Rack::Handler::FastCGI.run(Padrino.application)
 DFCGIRB
