@@ -16,6 +16,7 @@
 # to match your deployment hosts.
 #
 OMNIAUTH = <<-OMNIAUTH
+    # Sign-in is refused on any other host: add your own before you deploy.
     OmniAuth.config.allowed_hosts = ['localhost', '127.0.0.1']
 
     app.use OmniAuth::Builder do
